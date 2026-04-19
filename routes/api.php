@@ -14,4 +14,5 @@ Route::middleware(['auth.jwt', 'tenant.active'])->group(function () {
     Route::get('/me', [AuthController::class, 'me']);
 
     Route::resource('/workflow', WorkflowController::class);
+    Route::post('/workflow/{id}/run', [WorkflowController::class, 'runWorkflow']);
 });

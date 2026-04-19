@@ -101,6 +101,21 @@ services:
             - '/dev/shm:/dev/shm'
         networks:
             - sail
+    queue_worker:
+        image: sail-8.5/app 
+        command: php artisan queue:work
+        environment:
+            WWWUSER: '${WWWUSER}'
+            LARAVEL_SAIL: 1
+        volumes:
+            - '.:/var/www/html'
+        networks:
+            - sail
+        depends_on:
+            mysql:
+                condition: service_healthy
+            laravel.test:
+                condition: service_started
 networks:
     sail:
         driver: bridge

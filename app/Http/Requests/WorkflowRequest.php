@@ -36,11 +36,14 @@ class WorkflowRequest extends FormRequest
             'definition.steps.*.config' => 'required|array',
 
             'definition.steps.*.config.method' => 'required_if:definition.steps.*.type,http_call|in:GET,POST,PUT,DELETE,PATCH',
-            'definition.steps.*.config.url' => 'required_if:definition.steps.*.type,http_call|url',
+            'definition.steps.*.config.url' => 'required_if:definition.steps.*.type,http_call|string',
             'definition.steps.*.config.headers'   => 'nullable|array',
             'definition.steps.*.config.headers.*' => 'nullable|string',
             'definition.steps.*.config.body'      => 'nullable|array',
             'definition.steps.*.config.body.*'    => 'nullable|string',
+        
+            'definition.steps.*.config.max_retries' => 'nullable|integer|min:0',
+            'definition.steps.*.config.retry_delay' => 'nullable|integer|min:1',
 
             'definition.steps.*.config.variable' => 'required_if:definition.steps.*.type,conditional_branch|string',
             'definition.steps.*.config.operator' => 'required_if:definition.steps.*.type,conditional_branch|in:==,!=,>,<,>=,<=,contains',

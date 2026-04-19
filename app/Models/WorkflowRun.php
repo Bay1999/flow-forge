@@ -16,8 +16,15 @@ class WorkflowRun extends Model
         "workflow_id",
         "version_number",
         "status",
+        "context_data",
         "started_at",
         "completed_at",
+    ];
+
+    protected $casts = [
+        'context_data' => 'array', 
+        'started_at' => 'datetime',
+        'completed_at' => 'datetime',
     ];
 
     public function workflow() {
@@ -25,6 +32,6 @@ class WorkflowRun extends Model
     }
 
     public function logs() {
-        return $this->hasMany(WorkflowLogs::class, "workflow_run_id", "id");
+        return $this->hasMany(WorkflowLog::class, "workflow_run_id", "id");
     }
 }

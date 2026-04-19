@@ -52,4 +52,12 @@ class WorkflowController extends Controller
 
         return response()->json($data, $workflow['code']);
     }
+
+    public function runWorkflow($id) {
+        $workflow = $this->workflowService->runWorkflowById($id);
+
+        $data = Arr::except($workflow, ['code']);
+
+        return response()->json($data, $workflow['code']);
+    }
 }
