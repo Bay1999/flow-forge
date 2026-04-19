@@ -4,6 +4,8 @@ namespace App\Services;
 
 use App\Repositories\WorkflowRepository;
 use App\Exceptions\ApiException;
+use App\Jobs\ProcessWorkflowNode;
+use App\Models\WorkflowRun;
 use App\Repositories\WorkflowVersionRepository;
 use Exception;
 use Illuminate\Support\Arr;
@@ -242,5 +244,53 @@ class WorkflowService
         }
 
         $states[$node] = 2;
+    }
+
+    public function runWorkflowById($id){
+        try {
+            $version = $this->workflowRepo->find($id);
+
+            if (!$version) {
+                throw new ApiException("Workflow not found.", 404);
+            }
+
+            $definition = $version->definition;
+            $firstNodeId = $definition['steps'][0]['id'];
+
+            $run = WorkflowRun::create([
+                'workflow_id' => $id,
+                'version_number' => $version->version_number,
+                'status' => 'pending',
+            ]);
+
+            ProcessWorkflowNode::dispatch($run->id, $firstNodeId);
+            
+            return [
+                'status' => true,
+                'message' => 'Workflow successfully added to the execution queue.',
+                'code' => 202,
+                'data' => [
+                    'run_id' => $run->id,
+                    'starting_node' => $firstNodeId
+                ]
+            ];
+        } catch (ApiException $e) {
+            DB::rollBack();
+            return [
+                'status'  => false,
+                'message' => $e->getMessage(),
+                'code'    => $e->getCode() ?: 400,
+                'data'    => []
+            ];
+        } catch (Exception $e) {
+            DB::rollBack();
+            Log::error("Workflow Error: " . $e->getMessage() ." On File: " . $e->getFile() . " On Line: " . $e->getLine());
+            return [
+                'status'  => false,
+                'message' => 'System error.',
+                'code'    => 500,
+                'data'    => []
+            ];
+        }
     }
 }

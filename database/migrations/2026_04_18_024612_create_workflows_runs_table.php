@@ -16,6 +16,7 @@ return new class extends Migration
             $table->foreignUlid('workflow_id')->constrained()->cascadeOnDelete();
             $table->integer('version_number');
             $table->enum('status', ['pending', 'running', 'completed', 'failed'])->default('pending');
+            $table->json('context_data')->nullable();
             $table->timestamp('started_at')->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->timestamps();
